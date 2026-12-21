@@ -4,7 +4,8 @@
   "description": "social media",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run test -w server -- --passWithNoTests",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "Anastasiia",
@@ -14,5 +15,9 @@
   "workspaces": [
     "server",
     "client"
-  ]
+  ],
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1"
+  }
 }
