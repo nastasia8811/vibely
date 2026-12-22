@@ -28,6 +28,6 @@ export class Post {
   @Column({ type: 'varchar', length: 500, nullable: true })
   imageUrl!: string | null
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz', precision: 3 })
   createdAt!: Date
 }

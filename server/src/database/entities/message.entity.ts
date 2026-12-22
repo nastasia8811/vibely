@@ -32,7 +32,7 @@ export class Message {
   @Column({ type: 'varchar', length: 1000 })
   text!: string
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({ type: 'timestamptz', precision: 3 })
   createdAt!: Date
 
   @Column({ type: 'timestamptz', nullable: true })
