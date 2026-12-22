@@ -1,10 +1,10 @@
 import type { DataSourceOptions } from 'typeorm'
-import { User } from './entities/user.entity.js'
+import { entities } from './entities/index.js'
 
 export const buildDataSourceOptions = (url: string): DataSourceOptions => ({
   type: 'postgres',
   url,
-  entities: [User],
+  entities,
   migrations: ['dist/database/migrations/*.js'],
   synchronize: false,
   logging: false,
