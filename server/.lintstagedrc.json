@@ -1,1 +1,1 @@
-{ "*.ts": "oxlint --fix" }
+{ "*.ts": ["oxlint --fix", "prettier --write"] }
