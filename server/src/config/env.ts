@@ -1,0 +1,12 @@
+import { z } from 'zod'
+
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3001),
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+  SMTP_HOST: z.string().min(1),
+  SMTP_PORT: z.coerce.number().int().positive(),
+})
+
+export type Env = z.infer<typeof envSchema>
