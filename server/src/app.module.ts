@@ -8,6 +8,7 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter.js'
 import { envSchema } from './config/env.js'
 import type { Env } from './config/env.js'
 import { buildDataSourceOptions } from './database/data-source-options.js'
+import { RealtimeGateway } from './realtime/realtime.gateway.js'
 
 @Module({
   imports: [
@@ -19,6 +20,6 @@ import { buildDataSourceOptions } from './database/data-source-options.js'
     }),
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
+  providers: [AppService, RealtimeGateway, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
 export class AppModule {}
