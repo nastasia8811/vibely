@@ -1,27 +1,47 @@
 import { Injectable } from '@nestjs/common'
+import { JwtService } from '@nestjs/jwt'
 import { InjectRepository } from '@nestjs/typeorm'
-import type { RegisterInput } from '@vibely/shared'
-import { hash } from 'argon2'
+import type { LoginInput, RegisterInput } from '@vibely/shared'
+import { hash, verify } from 'argon2'
 import { QueryFailedError, Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { User } from '../database/entities/index.js'
 import { MailService } from '../mail/mail.service.js'
+import type { TokenPayload } from './auth.guard.js'
 import { EmailTokensService } from './email-tokens.service.js'
 
 const UNIQUE_VIOLATION = '23505'
+const DUMMY_HASH = await hash('no-such-user')
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly emailTokens: EmailTokensService,
-    private readonly mail: MailService
+    private readonly mail: MailService,
+    private readonly jwt: JwtService
   ) {}
 
   async register(input: RegisterInput) {
     const user = await this.createUser(input)
     await this.sendVerification(user)
     return { id: user.id, username: user.username }
+  }
+
+  async login({ login, password, rememberMe }: LoginInput) {
+    const user = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :login OR user.username = :login', { login })
+      .getOne()
+
+    const isValid = await verify(user?.passwordHash ?? DUMMY_HASH, password)
+    if (!user || !isValid) throw new AppError('UNAUTHORIZED', 'Wrong login or password')
+    if (!user.emailVerified) throw new AppError('FORBIDDEN', 'Confirm your email first')
+
+    const payload: TokenPayload = { sub: user.id, version: user.tokenVersion }
+    const token = await this.jwt.signAsync(payload, { expiresIn: rememberMe ? '30d' : '7d' })
+    return { token }
   }
 
   async verifyEmail(token: string) {

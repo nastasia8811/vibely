@@ -30,6 +30,7 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/vibely_test
       REDIS_URL: redis://localhost:6379
+      JWT_SECRET: only-for-ci-not-a-real-secret-0000
       SMTP_HOST: localhost
       SMTP_PORT: 1025
 

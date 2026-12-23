@@ -12,9 +12,16 @@ export const registerSchema = z.strictObject({
   password: z.string().min(8).max(128),
 })
 
+export const loginSchema = z.strictObject({
+  login: z.string().trim().toLowerCase().min(1).max(255),
+  password: z.string().min(1).max(128),
+  rememberMe: z.boolean().default(false),
+})
+
 export const emailSchema = z.strictObject({ email })
 export const tokenSchema = z.strictObject({ token: z.string().min(1).max(100) })
 
 export type RegisterInput = z.infer<typeof registerSchema>
+export type LoginInput = z.infer<typeof loginSchema>
 export type EmailInput = z.infer<typeof emailSchema>
 export type TokenInput = z.infer<typeof tokenSchema>
