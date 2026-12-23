@@ -1,7 +1,19 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Req, UseGuards } from '@nestjs/common'
 import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler'
-import { emailSchema, loginSchema, registerSchema, tokenSchema } from '@vibely/shared'
-import type { EmailInput, LoginInput, RegisterInput, TokenInput } from '@vibely/shared'
+import {
+  emailSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  tokenSchema,
+} from '@vibely/shared'
+import type {
+  EmailInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  TokenInput,
+} from '@vibely/shared'
 import type { Request } from 'express'
 import type { User } from '../database/entities/index.js'
 import { AuthService } from './auth.service.js'
@@ -56,5 +68,19 @@ export class AuthController {
   @HttpCode(204)
   resendVerification(@Body({ schema: emailSchema }) { email }: EmailInput) {
     return this.auth.resendVerification(email)
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @HttpCode(204)
+  forgotPassword(@Body({ schema: emailSchema }) { email }: EmailInput) {
+    return this.auth.forgotPassword(email)
+  }
+
+  @Public()
+  @Post('reset-password')
+  @HttpCode(204)
+  resetPassword(@Body({ schema: resetPasswordSchema }) input: ResetPasswordInput) {
+    return this.auth.resetPassword(input)
   }
 }

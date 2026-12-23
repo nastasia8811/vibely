@@ -35,6 +35,15 @@ export class MailService {
     )
   }
 
+  sendPasswordReset(to: string, token: string) {
+    const link = `${this.clientUrl}/reset-password#token=${token}`
+    return this.send(
+      to,
+      'Reset your password',
+      `Set a new password: ${link}\n\nThe link works for 1 hour. If it wasn't you, ignore this email.`
+    )
+  }
+
   private async send(to: string, subject: string, text: string) {
     try {
       await this.transport.sendMail({ from: this.from, to, subject, text })

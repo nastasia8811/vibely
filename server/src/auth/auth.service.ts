@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { InjectRepository } from '@nestjs/typeorm'
-import type { LoginInput, RegisterInput } from '@vibely/shared'
+import type { LoginInput, RegisterInput, ResetPasswordInput } from '@vibely/shared'
 import { hash, verify } from 'argon2'
 import { QueryFailedError, Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
@@ -55,6 +55,23 @@ export class AuthService {
   async resendVerification(email: string) {
     const user = await this.users.findOneBy({ email, emailVerified: false })
     if (user) await this.sendVerification(user)
+  }
+
+  async forgotPassword(email: string) {
+    const user = await this.users.findOneBy({ email })
+    if (!user) return
+
+    const token = await this.emailTokens.create(user.id, 'reset')
+    await this.mail.sendPasswordReset(user.email, token)
+  }
+
+  async resetPassword({ token, password }: ResetPasswordInput) {
+    const userId = await this.emailTokens.consume(token, 'reset')
+    await this.users.update(userId, {
+      passwordHash: await hash(password),
+      emailVerified: true,
+      tokenVersion: () => '"tokenVersion" + 1',
+    })
   }
 
   private async sendVerification({ id, email }: Pick<User, 'id' | 'email'>) {
