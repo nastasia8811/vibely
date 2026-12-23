@@ -4,7 +4,7 @@
   "description": "Vibely - a social network built with NestJS and Next.js",
   "scripts": {
     "test": "npm run test -w server -- --passWithNoTests",
-    "prepare": "husky",
+    "prepare": "husky || true",
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "build": "npm run build --workspaces --if-present",
