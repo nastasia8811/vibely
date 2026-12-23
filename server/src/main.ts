@@ -17,6 +17,7 @@ async function bootstrap() {
   app.use(requestLogger)
 
   const config = app.get<ConfigService<Env, true>>(ConfigService)
+  app.enableCors({ origin: config.get('CLIENT_URL', { infer: true }), credentials: true })
   await app.listen(config.get('PORT', { infer: true }))
 }
 void bootstrap()
