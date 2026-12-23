@@ -8,10 +8,13 @@ import { Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { User } from '../database/entities/index.js'
 import { IS_PUBLIC } from './decorators.js'
+import { RevokedTokensService } from './revoked-tokens.service.js'
 
 export interface TokenPayload {
   sub: string
   version: number
+  jti: string
+  exp: number
 }
 
 @Injectable()
@@ -19,6 +22,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwt: JwtService,
+    private readonly revokedTokens: RevokedTokensService,
     @InjectRepository(User) private readonly users: Repository<User>
   ) {}
 
@@ -27,19 +31,26 @@ export class AuthGuard implements CanActivate {
     if (this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC, targets)) return true
 
     const request = context.switchToHttp().getRequest<Request>()
-    request.user = await this.authenticate(request.headers.authorization)
+    const [type, token] = request.headers.authorization?.split(' ') ?? []
+    if (type !== 'Bearer' || !token) throw new AppError('UNAUTHORIZED', 'Log in first')
+
+    const session = await this.authenticate(token)
+    if (!session) throw new AppError('UNAUTHORIZED', 'Session expired, log in again')
+
+    Object.assign(request, session)
     return true
   }
 
-  private async authenticate(header = '') {
-    const [type, token] = header.split(' ')
-    if (type !== 'Bearer' || !token) throw new AppError('UNAUTHORIZED', 'Log in first')
-
+  private async authenticate(token: string) {
     const payload = await this.jwt.verifyAsync<TokenPayload>(token).catch(() => null)
-    const user = payload && (await this.users.findOneBy({ id: payload.sub }))
-    if (!user || user.tokenVersion !== payload.version) {
-      throw new AppError('UNAUTHORIZED', 'Session expired, log in again')
-    }
-    return user
+    if (!payload) return null
+
+    const [user, isRevoked] = await Promise.all([
+      this.users.findOneBy({ id: payload.sub }),
+      this.revokedTokens.isRevoked(payload),
+    ])
+    if (!user || isRevoked || user.tokenVersion !== payload.version) return null
+
+    return { user, tokenPayload: payload }
   }
 }

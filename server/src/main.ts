@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { ConfigService } from '@nestjs/config'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module.js'
 import { requestLogger } from './common/request-logger.middleware.js'
 import type { Env } from './config/env.js'
@@ -11,7 +12,8 @@ process.on('uncaughtException', error => {
 })
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+  app.set('trust proxy', 1)
   app.use(requestLogger)
 
   const config = app.get<ConfigService<Env, true>>(ConfigService)

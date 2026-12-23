@@ -10,6 +10,7 @@ import { envSchema } from './config/env.js'
 import type { Env } from './config/env.js'
 import { buildDataSourceOptions } from './database/data-source-options.js'
 import { RealtimeGateway } from './realtime/realtime.gateway.js'
+import { RedisModule } from './redis/redis.module.js'
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RealtimeGateway } from './realtime/realtime.gateway.js'
       useFactory: (config: ConfigService<Env, true>) =>
         buildDataSourceOptions(config.get('DATABASE_URL', { infer: true })),
     }),
+    RedisModule,
     AuthModule,
   ],
   controllers: [AppController],

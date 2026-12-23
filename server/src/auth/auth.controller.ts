@@ -1,13 +1,20 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common'
+import { Body, Controller, Get, Header, HttpCode, Post, Req, UseGuards } from '@nestjs/common'
+import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler'
 import { emailSchema, loginSchema, registerSchema, tokenSchema } from '@vibely/shared'
 import type { EmailInput, LoginInput, RegisterInput, TokenInput } from '@vibely/shared'
+import type { Request } from 'express'
 import type { User } from '../database/entities/index.js'
 import { AuthService } from './auth.service.js'
 import { CurrentUser, Public } from './decorators.js'
+import { RevokedTokensService } from './revoked-tokens.service.js'
 
 @Controller('auth')
+@UseGuards(ThrottlerGuard)
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly revokedTokens: RevokedTokensService
+  ) {}
 
   @Public()
   @Post('register')
@@ -22,6 +29,15 @@ export class AuthController {
     return this.auth.login(input)
   }
 
+  @SkipThrottle()
+  @Post('logout')
+  @HttpCode(204)
+  @Header('Clear-Site-Data', '"cookies"')
+  logout(@Req() { tokenPayload }: Request) {
+    return this.revokedTokens.revoke(tokenPayload)
+  }
+
+  @SkipThrottle()
   @Get('me')
   me(@CurrentUser() user: User) {
     const { id, email, username, displayName, avatarUrl, headerUrl } = user
