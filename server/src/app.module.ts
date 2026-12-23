@@ -1,12 +1,13 @@
-import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common'
+import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
+import { APP_FILTER } from '@nestjs/core'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { AppController } from './app.controller.js'
 import { AppService } from './app.service.js'
+import { AllExceptionsFilter } from './common/all-exceptions.filter.js'
 import { envSchema } from './config/env.js'
 import type { Env } from './config/env.js'
 import { buildDataSourceOptions } from './database/data-source-options.js'
-import { RequestLoggerMiddleware } from './common/request-logger.middleware.js'
 
 @Module({
   imports: [
@@ -18,10 +19,6 @@ import { RequestLoggerMiddleware } from './common/request-logger.middleware.js'
     }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestLoggerMiddleware).forRoutes('{*path}')
-  }
-}
+export class AppModule {}
