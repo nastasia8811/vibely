@@ -1,5 +1,1 @@
-{
-  "watch": ["src", ".env"],
-  "ext": "ts",
-  "exec": "nest build && node dist/main"
-}
+{ "watch": ["src", ".env", "../shared/src"], "ext": "ts", "exec": "npm run build && node dist/main" }

@@ -23,7 +23,8 @@
   "private": true,
   "workspaces": [
     "server",
-    "client"
+    "client",
+    "shared"
   ],
   "devDependencies": {
     "husky": "^9.1.7",
