@@ -1,5 +1,4 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Req, UseGuards } from '@nestjs/common'
-import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler'
 import {
   emailSchema,
   loginSchema,
@@ -18,10 +17,11 @@ import type { Request } from 'express'
 import type { User } from '../database/entities/index.js'
 import { AuthService } from './auth.service.js'
 import { CurrentUser, Public } from './decorators.js'
+import { RateLimitGuard } from './rate-limit.guard.js'
 import { RevokedTokensService } from './revoked-tokens.service.js'
 
 @Controller('auth')
-@UseGuards(ThrottlerGuard)
+@UseGuards(RateLimitGuard)
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
@@ -41,7 +41,6 @@ export class AuthController {
     return this.auth.login(input)
   }
 
-  @SkipThrottle()
   @Post('logout')
   @HttpCode(204)
   @Header('Clear-Site-Data', '"cookies"')
@@ -49,7 +48,6 @@ export class AuthController {
     return this.revokedTokens.revoke(tokenPayload)
   }
 
-  @SkipThrottle()
   @Get('me')
   me(@CurrentUser() user: User) {
     const { id, email, username, displayName, avatarUrl, headerUrl } = user

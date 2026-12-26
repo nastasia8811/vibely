@@ -47,6 +47,8 @@ jobs:
       - run: npm test
       - run: npm run migration:run -w server
       - run: npm run test:e2e -w server
+        env:
+          NODE_OPTIONS: --no-experimental-require-module
 
   migrate:
     needs: check

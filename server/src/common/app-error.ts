@@ -4,6 +4,7 @@ export const ERROR_STATUS = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
 } as const
 
 export type ErrorCode = keyof typeof ERROR_STATUS
