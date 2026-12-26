@@ -24,7 +24,7 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
   return (
     <>
       <header className='bg-aqua text-berry'>
-        <div className='mx-auto flex h-16 max-w-3xl items-center justify-between px-4'>
+        <div className='mx-auto flex h-16 max-w-2xl items-center justify-between px-4'>
           <Link href='/'>
             <Wordmark className='text-2xl font-extrabold' />
           </Link>
@@ -36,7 +36,7 @@ export default function MainLayout({ children }: LayoutProps<'/'>) {
           </div>
         </div>
       </header>
-      <main className='mx-auto max-w-3xl px-4 py-8'>{children}</main>
+      <main className='mx-auto max-w-2xl px-4 py-8'>{children}</main>
     </>
   )
 }

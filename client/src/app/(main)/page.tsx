@@ -1,8 +1,12 @@
+import { PostComposer } from '@/components/post-composer'
+import { PostFeed } from '@/components/post-feed'
+
 export default function FeedPage() {
   return (
-    <>
-      <h1 className='mb-3 font-display text-2xl font-semibold'>Feed</h1>
-      <p className='text-muted'>Posts from you and the people you follow will show up here.</p>
-    </>
+    <div className='flex flex-col gap-4'>
+      <h1 className='font-display text-2xl font-semibold'>Feed</h1>
+      <PostComposer />
+      <PostFeed />
+    </div>
   )
 }

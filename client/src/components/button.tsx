@@ -8,7 +8,7 @@ export function Button({ isPending = false, children, className = '', ...props }
   return (
     <button
       disabled={isPending}
-      className={`flex h-12 items-center justify-center rounded-full bg-berry px-7 font-semibold text-white transition-colors hover:bg-berry-dark disabled:cursor-default disabled:hover:bg-berry ${className}`}
+      className={`flex h-12 items-center justify-center rounded-full bg-berry px-7 font-semibold text-white transition-colors hover:bg-berry-dark disabled:cursor-default disabled:hover:bg-berry aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-berry ${className}`}
       {...props}
     >
       {isPending ? <PendingWave /> : children}
