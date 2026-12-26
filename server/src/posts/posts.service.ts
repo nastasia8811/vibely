@@ -5,15 +5,20 @@ import { Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { Follow, Post } from '../database/entities/index.js'
 import type { User } from '../database/entities/index.js'
+import { StorageService } from '../storage/storage.service.js'
 
 const PAGE_SIZE = 10
 
 @Injectable()
 export class PostsService {
-  constructor(@InjectRepository(Post) private readonly posts: Repository<Post>) {}
+  constructor(
+    @InjectRepository(Post) private readonly posts: Repository<Post>,
+    private readonly storage: StorageService
+  ) {}
 
-  async create(author: User, { text }: CreatePostInput) {
-    const post = await this.posts.save({ author, text, imageUrl: null })
+  async create(author: User, { text }: CreatePostInput, image?: Express.Multer.File) {
+    const imageUrl = image ? await this.storage.upload('posts', image) : null
+    const post = await this.posts.save({ author, text, imageUrl })
     return this.toView(post)
   }
 
@@ -23,6 +28,7 @@ export class PostsService {
     if (post.authorId !== userId) throw new AppError('FORBIDDEN', 'You can delete only your posts')
 
     await this.posts.delete(postId)
+    if (post.imageUrl) await this.storage.remove(post.imageUrl)
   }
 
   async getFeed(userId: string, { cursor }: PageInput): Promise<Page<PostView>> {

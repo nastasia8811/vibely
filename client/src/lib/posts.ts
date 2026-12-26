@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InfiniteData } from '@tanstack/react-query'
-import type { CreatePostInput, Page, PostView } from '@vibely/shared'
+import type { Page, PostView } from '@vibely/shared'
 import { api } from './api'
 
 type Feed = InfiniteData<Page<PostView>, string | null>
@@ -22,7 +22,7 @@ export function useFeed() {
 export function useCreatePost() {
   const updateFeed = useUpdateFeed()
   return useMutation({
-    mutationFn: (input: CreatePostInput) => api<PostView>('/posts', 'POST', input),
+    mutationFn: (form: FormData) => api<PostView>('/posts', 'POST', form),
     onSuccess: post => updateFeed((items, index) => (index === 0 ? [post, ...items] : items)),
   })
 }

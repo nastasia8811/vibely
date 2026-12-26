@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import type { PostView } from '@vibely/shared'
 import { useMe } from '@/lib/auth'
 import { formatDate } from '@/lib/format-date'
@@ -8,7 +9,7 @@ import { FormError } from './auth-page'
 import { Avatar } from './avatar'
 
 export function PostCard({ post }: { post: PostView }) {
-  const { id, text, createdAt, author } = post
+  const { id, text, imageUrl, createdAt, author } = post
   const { data: me } = useMe()
   const deletePost = useDeletePost(id)
 
@@ -32,6 +33,16 @@ export function PostCard({ post }: { post: PostView }) {
           </time>
         </header>
         <p className='mt-1 wrap-anywhere whitespace-pre-wrap'>{text}</p>
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt=''
+            width={1200}
+            height={800}
+            sizes='(max-width: 672px) 100vw, 600px'
+            className='mt-3 h-auto max-h-120 w-full rounded-2xl bg-mist object-cover'
+          />
+        )}
         {me?.id === author.id && (
           <button
             onClick={handleDelete}

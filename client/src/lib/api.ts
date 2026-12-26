@@ -15,13 +15,13 @@ export async function api<T = void>(path: string, method = 'GET', body?: unknown
   const token = getToken()
   const headers = new Headers()
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (body) headers.set('Content-Type', 'application/json')
+  if (body && !(body instanceof FormData)) headers.set('Content-Type', 'application/json')
 
   const response = await fetch(API_URL + path, {
     method,
     headers,
     credentials: 'include',
-    body: body ? JSON.stringify(body) : undefined,
+    body: body instanceof FormData ? body : JSON.stringify(body),
   }).catch(() => {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.")
   })
