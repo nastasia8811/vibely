@@ -9,6 +9,7 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter.js'
 import { envSchema } from './config/env.js'
 import type { Env } from './config/env.js'
 import { buildDataSourceOptions } from './database/data-source-options.js'
+import { PostsModule } from './posts/posts.module.js'
 import { RealtimeGateway } from './realtime/realtime.gateway.js'
 import { RedisModule } from './redis/redis.module.js'
 
@@ -22,6 +23,7 @@ import { RedisModule } from './redis/redis.module.js'
     }),
     RedisModule,
     AuthModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [
