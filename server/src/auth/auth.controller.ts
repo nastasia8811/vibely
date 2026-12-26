@@ -18,14 +18,14 @@ import type { User } from '../database/entities/index.js'
 import { AuthService } from './auth.service.js'
 import { CurrentUser, Public } from './decorators.js'
 import { RateLimitGuard } from './rate-limit.guard.js'
-import { RevokedTokensService } from './revoked-tokens.service.js'
+import { SessionsService } from './sessions.service.js'
 
 @Controller('auth')
 @UseGuards(RateLimitGuard)
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
-    private readonly revokedTokens: RevokedTokensService
+    private readonly sessions: SessionsService
   ) {}
 
   @Public()
@@ -45,7 +45,7 @@ export class AuthController {
   @HttpCode(204)
   @Header('Clear-Site-Data', '"cookies"')
   logout(@Req() { tokenPayload }: Request) {
-    return this.revokedTokens.revoke(tokenPayload)
+    return this.sessions.revoke(tokenPayload)
   }
 
   @Get('me')

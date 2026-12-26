@@ -1,16 +1,15 @@
-import { randomUUID } from 'node:crypto'
 import { Injectable } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
 import { InjectRepository } from '@nestjs/typeorm'
 import type { LoginInput, RegisterInput, ResetPasswordInput } from '@vibely/shared'
 import { hash, verify } from 'argon2'
-import { QueryFailedError, Repository } from 'typeorm'
+import { Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { User } from '../database/entities/index.js'
+import { isUniqueViolation } from '../database/is-unique-violation.js'
 import { MailService } from '../mail/mail.service.js'
 import { EmailTokensService } from './email-tokens.service.js'
+import { SessionsService } from './sessions.service.js'
 
-const UNIQUE_VIOLATION = '23505'
 const DUMMY_HASH = await hash('no-such-user')
 
 @Injectable()
@@ -19,7 +18,7 @@ export class AuthService {
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly emailTokens: EmailTokensService,
     private readonly mail: MailService,
-    private readonly jwt: JwtService
+    private readonly sessions: SessionsService
   ) {}
 
   async register(input: RegisterInput) {
@@ -39,12 +38,7 @@ export class AuthService {
     if (!user || !isValid) throw new AppError('UNAUTHORIZED', 'Wrong login or password')
     if (!user.emailVerified) throw new AppError('FORBIDDEN', 'Confirm your email first')
 
-    const payload = { sub: user.id, version: user.tokenVersion }
-    const token = await this.jwt.signAsync(payload, {
-      expiresIn: rememberMe ? '30d' : '7d',
-      jwtid: randomUUID(),
-    })
-    return { token }
+    return { token: await this.sessions.createToken(user, rememberMe) }
   }
 
   async verifyEmail(token: string) {
@@ -85,7 +79,7 @@ export class AuthService {
     try {
       return await this.users.save({ ...profile, passwordHash })
     } catch (error) {
-      if (error instanceof QueryFailedError && error.driverError.code === UNIQUE_VIOLATION) {
+      if (isUniqueViolation(error)) {
         throw new AppError('CONFLICT', 'Email or username is already taken')
       }
       throw error

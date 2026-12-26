@@ -4,6 +4,10 @@ export const createPostSchema = z.strictObject({
   text: z.string().trim().min(1, 'Write something first').max(280),
 })
 
+export const searchSchema = z.object({
+  search: z.string().trim().min(1, 'Type something to search for').max(100),
+})
+
 export const pageSchema = z.object({
   cursor: z
     .string()
@@ -15,8 +19,12 @@ export const pageSchema = z.object({
     .optional(),
 })
 
+export const postSearchSchema = pageSchema.extend(searchSchema.shape)
+
 export type CreatePostInput = z.infer<typeof createPostSchema>
 export type PageInput = z.infer<typeof pageSchema>
+export type PostSearchInput = z.infer<typeof postSearchSchema>
+export type SearchInput = z.infer<typeof searchSchema>
 
 export interface Page<T> {
   items: T[]
@@ -36,4 +44,6 @@ export interface PostView {
   imageUrl: string | null
   createdAt: string
   author: UserPreview
+  likesCount: number
+  isLiked: boolean
 }

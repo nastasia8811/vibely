@@ -2,9 +2,11 @@ import { Logger } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { ConfigService } from '@nestjs/config'
 import type { NestExpressApplication } from '@nestjs/platform-express'
+import helmet from 'helmet'
 import { AppModule } from './app.module.js'
 import { requestLogger } from './common/request-logger.middleware.js'
 import type { Env } from './config/env.js'
+import { setupSwagger } from './setup-swagger.js'
 
 process.on('uncaughtException', error => {
   new Logger('Process').error(error.stack)
@@ -15,9 +17,11 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule)
   app.set('trust proxy', 1)
   app.use(requestLogger)
+  app.use(helmet())
 
   const config = app.get<ConfigService<Env, true>>(ConfigService)
   app.enableCors({ origin: config.get('CLIENT_URL', { infer: true }), credentials: true })
+  setupSwagger(app)
   await app.listen(config.get('PORT', { infer: true }))
 }
 void bootstrap()

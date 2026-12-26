@@ -9,9 +9,10 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter.js'
 import { envSchema } from './config/env.js'
 import type { Env } from './config/env.js'
 import { buildDataSourceOptions } from './database/data-source-options.js'
+import { MessagesModule } from './messages/messages.module.js'
 import { PostsModule } from './posts/posts.module.js'
-import { RealtimeGateway } from './realtime/realtime.gateway.js'
 import { RedisModule } from './redis/redis.module.js'
+import { UsersModule } from './users/users.module.js'
 
 @Module({
   imports: [
@@ -23,12 +24,13 @@ import { RedisModule } from './redis/redis.module.js'
     }),
     RedisModule,
     AuthModule,
+    UsersModule,
     PostsModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
-    RealtimeGateway,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
   ],

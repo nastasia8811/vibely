@@ -1,5 +1,6 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { loginSchema } from '@vibely/shared'
 import { AuthPage, FormError, TextLink } from '@/components/auth-page'
 import { Button } from '@/components/button'
@@ -12,12 +13,16 @@ import { useRedirect } from '@/lib/use-redirect'
 
 export default function LoginPage() {
   useRedirect('/', !!useToken())
+  const queryClient = useQueryClient()
 
   const form = useForm({
     schema: loginSchema,
     submit: login,
     prepare: values => ({ ...values, rememberMe: values.rememberMe === 'on' }),
-    onSuccess: ({ token }) => setToken(token),
+    onSuccess: ({ token }) => {
+      queryClient.clear()
+      setToken(token)
+    },
   })
   const isUnverified = form.error instanceof ApiError && form.error.status === 403
 

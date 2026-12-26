@@ -1,12 +1,19 @@
+'use client'
+
+import { PageTitle } from '@/components/page-title'
 import { PostComposer } from '@/components/post-composer'
-import { PostFeed } from '@/components/post-feed'
+import { PostList } from '@/components/post-list'
+import { useFeed } from '@/lib/posts'
 
 export default function FeedPage() {
   return (
     <div className='flex flex-col gap-4'>
-      <h1 className='font-display text-2xl font-semibold'>Feed</h1>
+      <PageTitle>Feed</PageTitle>
       <PostComposer />
-      <PostFeed />
+      <PostList
+        query={useFeed()}
+        emptyText='No posts yet. Write the first one, or search for people to follow.'
+      />
     </div>
   )
 }

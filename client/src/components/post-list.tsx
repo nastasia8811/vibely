@@ -1,28 +1,23 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
-import { useFeed } from '@/lib/posts'
-import { FormError } from './auth-page'
-import { Button } from './button'
+import type { useFeed } from '@/lib/posts'
+import { LoadError } from './load-error'
 import { PostCard } from './post-card'
 
-export function PostFeed() {
-  const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
-    useFeed()
+interface PostListProps {
+  query: ReturnType<typeof useFeed>
+  emptyText: string
+}
+
+export function PostList({ query, emptyText }: PostListProps) {
+  const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = query
 
   if (isPending) return <p role='status'>Loading posts</p>
-
-  if (!data) {
-    return (
-      <div className='flex flex-col items-start gap-4'>
-        <FormError error={error} />
-        <Button onClick={() => refetch()}>Try again</Button>
-      </div>
-    )
-  }
+  if (!data) return <LoadError error={error} retry={() => void refetch()} />
 
   const posts = data.pages.flatMap(page => page.items)
-  if (!posts.length) return <p className='text-muted'>No posts yet. Write the first one.</p>
+  if (!posts.length) return <p className='text-muted'>{emptyText}</p>
 
   return (
     <>

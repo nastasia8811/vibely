@@ -8,3 +8,5 @@ dist/
 
 *.tsbuildinfo
 .idea/
+test-results/
+playwright-report/

@@ -10,7 +10,7 @@ import { AuthController } from './auth.controller.js'
 import { AuthGuard } from './auth.guard.js'
 import { AuthService } from './auth.service.js'
 import { EmailTokensService } from './email-tokens.service.js'
-import { RevokedTokensService } from './revoked-tokens.service.js'
+import { SessionsService } from './sessions.service.js'
 
 @Module({
   imports: [
@@ -27,8 +27,9 @@ import { RevokedTokensService } from './revoked-tokens.service.js'
     AuthService,
     EmailTokensService,
     MailService,
-    RevokedTokensService,
+    SessionsService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
+  exports: [SessionsService],
 })
 export class AuthModule {}

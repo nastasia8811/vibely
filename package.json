@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "description": "Vibely - a social network built with NestJS and Next.js",
   "scripts": {
-    "test": "npm run test -w server -- --passWithNoTests",
+    "test": "npm run test -w server",
     "prepare": "husky || true",
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "db:up": "docker compose --env-file server/.env up -d",
-    "db:down": "docker compose --env-file server/.env down"
+    "db:down": "docker compose --env-file server/.env down",
+    "test:api": "npm run test:e2e -w server",
+    "test:e2e": "npm run test:e2e -w e2e",
+    "seed": "npm run seed -w server"
   },
   "lint-staged": {
     "*.{json,md,css}": [
@@ -24,7 +27,8 @@
   "workspaces": [
     "server",
     "client",
-    "shared"
+    "shared",
+    "e2e"
   ],
   "devDependencies": {
     "husky": "^9.1.7",

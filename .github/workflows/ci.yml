@@ -32,6 +32,7 @@ jobs:
       REDIS_URL: redis://localhost:6379
       JWT_SECRET: only-for-ci-not-a-real-secret-0000
       BLOB_READ_WRITE_TOKEN: only-for-ci
+      SEED_PASSWORD: only-for-ci-1
       SMTP_HOST: localhost
       SMTP_PORT: 1025
 
@@ -47,9 +48,12 @@ jobs:
       - run: npm exec -w server -- tsc --noEmit
       - run: npm test
       - run: npm run migration:run -w server
-      - run: npm run test:e2e -w server
+      - run: npm run test:api
         env:
           NODE_OPTIONS: --no-experimental-require-module
+      - run: npm run seed
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
 
   migrate:
     needs: check

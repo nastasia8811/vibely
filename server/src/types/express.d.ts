@@ -1,4 +1,4 @@
-import type { TokenPayload } from '../auth/auth.guard.js'
+import type { TokenPayload } from '../auth/sessions.service.js'
 import type { User } from '../database/entities/user.entity.js'
 
 declare module 'express-serve-static-core' {

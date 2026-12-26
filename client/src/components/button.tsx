@@ -1,16 +1,27 @@
 import type { ComponentProps } from 'react'
 
-interface ButtonProps extends ComponentProps<'button'> {
-  isPending?: boolean
+const VARIANTS = {
+  primary:
+    'bg-berry text-white hover:bg-berry-dark disabled:hover:bg-berry aria-disabled:hover:bg-berry',
+  secondary: 'border-2 border-berry text-berry hover:bg-mist',
 }
 
-export function Button({ isPending = false, children, className = '', ...props }: ButtonProps) {
+export const buttonClass = (variant: keyof typeof VARIANTS) =>
+  `flex h-12 items-center justify-center rounded-full px-7 font-semibold transition-colors disabled:cursor-default aria-disabled:cursor-default aria-disabled:opacity-50 ${VARIANTS[variant]}`
+
+interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {
+  isPending?: boolean
+  variant?: keyof typeof VARIANTS
+}
+
+export function Button({
+  isPending = false,
+  variant = 'primary',
+  children,
+  ...props
+}: ButtonProps) {
   return (
-    <button
-      disabled={isPending}
-      className={`flex h-12 items-center justify-center rounded-full bg-berry px-7 font-semibold text-white transition-colors hover:bg-berry-dark disabled:cursor-default disabled:hover:bg-berry aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-berry ${className}`}
-      {...props}
-    >
+    <button disabled={isPending} className={buttonClass(variant)} {...props}>
       {isPending ? <PendingWave /> : children}
     </button>
   )

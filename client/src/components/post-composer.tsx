@@ -2,11 +2,12 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import type { ChangeEvent, SubmitEvent } from 'react'
-import { IMAGE_TYPES, MAX_IMAGE_SIZE } from '@vibely/shared'
+import type { SubmitEvent } from 'react'
+import { MAX_IMAGE_SIZE } from '@vibely/shared'
 import { useCreatePost } from '@/lib/posts'
 import { FormError } from './auth-page'
 import { Button } from './button'
+import { ImagePicker } from './image-picker'
 
 const MAX_LENGTH = 280
 
@@ -21,12 +22,6 @@ export function PostComposer() {
   function changeImage(file?: File) {
     if (image) URL.revokeObjectURL(image.preview)
     setImage(file ? { file, preview: URL.createObjectURL(file) } : null)
-  }
-
-  function handleFile({ target }: ChangeEvent<HTMLInputElement>) {
-    const file = target.files?.[0]
-    if (file) changeImage(file)
-    target.value = ''
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -84,15 +79,9 @@ export function PostComposer() {
       )}
       <FormError error={createPost.error} />
       <div className='mt-2 flex items-center gap-4'>
-        <label className='mr-auto cursor-pointer rounded-full font-semibold text-berry hover:underline has-focus-visible:outline-2'>
-          Add photo
-          <input
-            type='file'
-            accept={IMAGE_TYPES.join(',')}
-            onChange={handleFile}
-            className='sr-only'
-          />
-        </label>
+        <div className='mr-auto'>
+          <ImagePicker label='Add photo' onPick={changeImage} />
+        </div>
         <span className={left < 0 ? 'font-semibold text-berry' : 'text-muted'}>
           {left < 0 ? `${-left} over the limit` : `${left} left`}
         </span>
