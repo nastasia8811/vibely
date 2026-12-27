@@ -18,6 +18,13 @@ describe('Posts', () => {
       .expect(400)
   })
 
+  it('rejects characters that the database can not store', async () => {
+    const { agent } = await app.createUser('anna')
+
+    await agent.post('/posts').send({ text: 'text\u0000' }).expect(400)
+    await agent.get('/users/anna%00').expect(400)
+  })
+
   it('shows posts of followed users in the feed', async () => {
     const anna = await app.createUser('anna')
     const boris = await app.createUser('boris')

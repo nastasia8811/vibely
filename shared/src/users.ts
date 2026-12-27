@@ -9,6 +9,11 @@ export const updateProfileSchema = registerSchema
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
 
+export interface CurrentUserView extends UserPreview {
+  email: string
+  headerUrl: string | null
+}
+
 export interface UserProfile extends UserPreview {
   headerUrl: string | null
   createdAt: string

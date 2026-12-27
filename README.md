@@ -17,7 +17,7 @@ A small social network: short posts, photos, favorites, profiles, follows and pr
 You need Node.js 24 and Docker.
 
 1. Install packages: `npm install`
-2. Copy `server/.env.example` to `server/.env` and fill in the values. `BLOB_READ_WRITE_TOKEN` comes from a public Vercel Blob store.
+2. Copy `server/.env.example` to `server/.env` and fill in the values. `BLOB_READ_WRITE_TOKEN` comes from a public Vercel Blob store. `SMTP_USER` and `SMTP_PASS` are needed only for a real mail server, not for Mailpit.
 3. Start PostgreSQL, Redis and Mailpit: `npm run db:up`
 4. Create the tables: `npm run migration:run -w server`
 5. Add demo users: `npm run seed`

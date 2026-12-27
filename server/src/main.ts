@@ -15,6 +15,7 @@ process.on('uncaughtException', error => {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule)
+  app.enableShutdownHooks()
   app.set('trust proxy', 1)
   app.disable('x-powered-by')
   app.use(requestLogger)

@@ -1,6 +1,7 @@
 import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common'
 import type { Request, Response } from 'express'
+import { isInvalidCharacter } from '../database/postgres-errors.js'
 import { AppError, ERROR_STATUS } from './app-error.js'
 
 interface ErrorBody {
@@ -36,6 +37,10 @@ export class AllExceptionsFilter implements ExceptionFilter<unknown> {
 
     if (exception instanceof HttpException) {
       return this.fromHttpException(exception)
+    }
+
+    if (isInvalidCharacter(exception)) {
+      return { statusCode: 400, code: 'BAD_REQUEST', message: 'Text has an invalid character' }
     }
 
     return { statusCode: 500, code: 'INTERNAL_ERROR', message: 'Something went wrong' }

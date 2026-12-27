@@ -7,6 +7,7 @@ import {
   tokenSchema,
 } from '@vibely/shared'
 import type {
+  CurrentUserView,
   EmailInput,
   LoginInput,
   RegisterInput,
@@ -49,7 +50,7 @@ export class AuthController {
   }
 
   @Get('me')
-  me(@CurrentUser() user: User) {
+  me(@CurrentUser() user: User): CurrentUserView {
     const { id, email, username, displayName, avatarUrl, headerUrl } = user
     return { id, email, username, displayName, avatarUrl, headerUrl }
   }
