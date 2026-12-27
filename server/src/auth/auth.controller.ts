@@ -6,18 +6,20 @@ import {
   resetPasswordSchema,
   tokenSchema,
 } from '@vibely/shared'
-import type {
-  CurrentUserView,
-  EmailInput,
-  LoginInput,
-  RegisterInput,
-  ResetPasswordInput,
-  TokenInput,
-} from '@vibely/shared'
 import type { Request } from 'express'
 import type { User } from '../database/entities/index.js'
 import { AuthService } from './auth.service.js'
 import { CurrentUser, Public } from './decorators.js'
+import {
+  CurrentUserResponseDto,
+  EmailDto,
+  LoginDto,
+  LoginResponseDto,
+  RegisterDto,
+  RegisterResponseDto,
+  ResetPasswordDto,
+  TokenDto,
+} from './dto/auth.dto.js'
 import { RateLimitGuard } from './rate-limit.guard.js'
 import { SessionsService } from './sessions.service.js'
 
@@ -31,15 +33,15 @@ export class AuthController {
 
   @Public()
   @Post('register')
-  register(@Body({ schema: registerSchema }) input: RegisterInput) {
-    return this.auth.register(input)
+  register(@Body({ schema: registerSchema }) dto: RegisterDto): Promise<RegisterResponseDto> {
+    return this.auth.register(dto)
   }
 
   @Public()
   @Post('login')
   @HttpCode(200)
-  login(@Body({ schema: loginSchema }) input: LoginInput) {
-    return this.auth.login(input)
+  login(@Body({ schema: loginSchema }) dto: LoginDto): Promise<LoginResponseDto> {
+    return this.auth.login(dto)
   }
 
   @Post('logout')
@@ -50,7 +52,7 @@ export class AuthController {
   }
 
   @Get('me')
-  me(@CurrentUser() user: User): CurrentUserView {
+  me(@CurrentUser() user: User): CurrentUserResponseDto {
     const { id, email, username, displayName, avatarUrl, headerUrl } = user
     return { id, email, username, displayName, avatarUrl, headerUrl }
   }
@@ -58,28 +60,28 @@ export class AuthController {
   @Public()
   @Post('verify-email')
   @HttpCode(204)
-  verifyEmail(@Body({ schema: tokenSchema }) { token }: TokenInput) {
+  verifyEmail(@Body({ schema: tokenSchema }) { token }: TokenDto) {
     return this.auth.verifyEmail(token)
   }
 
   @Public()
   @Post('resend-verification')
   @HttpCode(204)
-  resendVerification(@Body({ schema: emailSchema }) { email }: EmailInput) {
+  resendVerification(@Body({ schema: emailSchema }) { email }: EmailDto) {
     return this.auth.resendVerification(email)
   }
 
   @Public()
   @Post('forgot-password')
   @HttpCode(204)
-  forgotPassword(@Body({ schema: emailSchema }) { email }: EmailInput) {
+  forgotPassword(@Body({ schema: emailSchema }) { email }: EmailDto) {
     return this.auth.forgotPassword(email)
   }
 
   @Public()
   @Post('reset-password')
   @HttpCode(204)
-  resetPassword(@Body({ schema: resetPasswordSchema }) input: ResetPasswordInput) {
-    return this.auth.resetPassword(input)
+  resetPassword(@Body({ schema: resetPasswordSchema }) dto: ResetPasswordDto) {
+    return this.auth.resetPassword(dto)
   }
 }

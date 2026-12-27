@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import type { LoginInput, RegisterInput, ResetPasswordInput } from '@vibely/shared'
 import { hash, verify } from 'argon2'
 import { Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { User } from '../database/entities/index.js'
 import { isUniqueViolation } from '../database/postgres-errors.js'
 import { MailService } from '../mail/mail.service.js'
+import type { LoginDto, RegisterDto, ResetPasswordDto } from './dto/auth.dto.js'
 import { EmailTokensService } from './email-tokens.service.js'
 import { SessionsService } from './sessions.service.js'
 
@@ -21,13 +21,13 @@ export class AuthService {
     private readonly sessions: SessionsService
   ) {}
 
-  async register(input: RegisterInput) {
-    const user = await this.createUser(input)
+  async register(dto: RegisterDto) {
+    const user = await this.createUser(dto)
     await this.sendVerification(user)
     return { id: user.id, username: user.username }
   }
 
-  async login({ login, password, rememberMe }: LoginInput) {
+  async login({ login, password, rememberMe }: LoginDto) {
     const user = await this.users
       .createQueryBuilder('user')
       .addSelect('user.passwordHash')
@@ -59,7 +59,7 @@ export class AuthService {
     await this.mail.sendPasswordReset(user.email, token)
   }
 
-  async resetPassword({ token, password }: ResetPasswordInput) {
+  async resetPassword({ token, password }: ResetPasswordDto) {
     const userId = await this.emailTokens.consume(token, 'reset')
     await this.users.update(userId, {
       passwordHash: await hash(password),
@@ -73,7 +73,7 @@ export class AuthService {
     await this.mail.sendVerification(email, token)
   }
 
-  private async createUser({ password, ...profile }: RegisterInput) {
+  private async createUser({ password, ...profile }: RegisterDto) {
     const passwordHash = await hash(password)
 
     try {

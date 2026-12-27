@@ -13,10 +13,16 @@ import {
   UseInterceptors,
 } from '@nestjs/common'
 import { createPostSchema, pageSchema, postSearchSchema } from '@vibely/shared'
-import type { CreatePostInput, PageInput, PostSearchInput } from '@vibely/shared'
 import { CurrentUser } from '../auth/decorators.js'
+import { PageDto } from '../common/dto/page.dto.js'
 import type { User } from '../database/entities/index.js'
 import { imageInterceptor, optionalImage } from '../storage/image-upload.js'
+import {
+  CreatePostDto,
+  PostPageResponseDto,
+  PostResponseDto,
+  SearchPostsDto,
+} from './dto/post.dto.js'
 import { LikesService } from './likes.service.js'
 import { PostsService } from './posts.service.js'
 
@@ -31,24 +37,33 @@ export class PostsController {
   @UseInterceptors(imageInterceptor())
   create(
     @CurrentUser() user: User,
-    @Body({ schema: createPostSchema }) input: CreatePostInput,
+    @Body({ schema: createPostSchema }) dto: CreatePostDto,
     @UploadedFile(optionalImage) image?: Express.Multer.File
-  ) {
-    return this.posts.create(user, input, image)
+  ): Promise<PostResponseDto> {
+    return this.posts.create(user, dto, image)
   }
 
   @Get('posts')
-  search(@CurrentUser() user: User, @Query({ schema: postSearchSchema }) input: PostSearchInput) {
-    return this.posts.search(user.id, input)
+  search(
+    @CurrentUser() user: User,
+    @Query({ schema: postSearchSchema }) dto: SearchPostsDto
+  ): Promise<PostPageResponseDto> {
+    return this.posts.search(user.id, dto)
   }
 
   @Get('posts/feed')
-  getFeed(@CurrentUser() user: User, @Query({ schema: pageSchema }) page: PageInput) {
+  getFeed(
+    @CurrentUser() user: User,
+    @Query({ schema: pageSchema }) page: PageDto
+  ): Promise<PostPageResponseDto> {
     return this.posts.getFeed(user.id, page)
   }
 
   @Get('posts/favorites')
-  getFavorites(@CurrentUser() user: User, @Query({ schema: pageSchema }) page: PageInput) {
+  getFavorites(
+    @CurrentUser() user: User,
+    @Query({ schema: pageSchema }) page: PageDto
+  ): Promise<PostPageResponseDto> {
     return this.posts.getFavorites(user.id, page)
   }
 
@@ -56,8 +71,8 @@ export class PostsController {
   getByAuthor(
     @CurrentUser() user: User,
     @Param('username') username: string,
-    @Query({ schema: pageSchema }) page: PageInput
-  ) {
+    @Query({ schema: pageSchema }) page: PageDto
+  ): Promise<PostPageResponseDto> {
     return this.posts.getByAuthor(user.id, username, page)
   }
 

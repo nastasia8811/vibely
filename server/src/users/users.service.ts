@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import type { UpdateProfileInput, UserProfile } from '@vibely/shared'
 import { ILike, Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { Follow, User } from '../database/entities/index.js'
 import { isUniqueViolation } from '../database/postgres-errors.js'
 import { toLikePattern } from '../database/to-like-pattern.js'
 import { StorageService } from '../storage/storage.service.js'
-import { toUserPreview } from './to-user-preview.js'
+import type { ProfileResponseDto, UpdateProfileDto, UserResponseDto } from './dto/user.dto.js'
+import { toUserDto } from './to-user-dto.js'
 
 const SEARCH_LIMIT = 20
 
@@ -25,7 +25,7 @@ export class UsersService {
     return user
   }
 
-  async getProfile(viewerId: string, username: string): Promise<UserProfile> {
+  async getProfile(viewerId: string, username: string): Promise<ProfileResponseDto> {
     const user = await this.getByUsername(username)
     const [followersCount, followingCount, isFollowing] = await Promise.all([
       this.follows.countBy({ followingId: user.id }),
@@ -34,7 +34,10 @@ export class UsersService {
     ])
 
     return {
-      ...toUserPreview(user),
+      id: user.id,
+      username: user.username,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
       headerUrl: user.headerUrl,
       createdAt: user.createdAt.toISOString(),
       followersCount,
@@ -43,7 +46,7 @@ export class UsersService {
     }
   }
 
-  async search(search: string) {
+  async search(search: string): Promise<UserResponseDto[]> {
     const pattern = ILike(toLikePattern(search))
     const users = await this.users.find({
       where: [
@@ -53,12 +56,12 @@ export class UsersService {
       order: { username: 'ASC' },
       take: SEARCH_LIMIT,
     })
-    return users.map(toUserPreview)
+    return users.map(toUserDto)
   }
 
-  async update(userId: string, input: UpdateProfileInput) {
+  async update(userId: string, dto: UpdateProfileDto) {
     try {
-      await this.users.update(userId, input)
+      await this.users.update(userId, dto)
     } catch (error) {
       if (isUniqueViolation(error)) throw new AppError('CONFLICT', 'Username is already taken')
       throw error

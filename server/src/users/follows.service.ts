@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
 import { Follow } from '../database/entities/index.js'
-import { toUserPreview } from './to-user-preview.js'
+import { toUserDto } from './to-user-dto.js'
 import { UsersService } from './users.service.js'
 
 @Injectable()
@@ -31,6 +31,6 @@ export class FollowsService {
       relations: { following: true },
       order: { createdAt: 'DESC' },
     })
-    return follows.map(follow => toUserPreview(follow.following))
+    return follows.map(follow => toUserDto(follow.following))
   }
 }

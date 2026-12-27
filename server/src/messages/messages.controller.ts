@@ -1,8 +1,14 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common'
 import { pageSchema, sendMessageSchema } from '@vibely/shared'
-import type { PageInput, SendMessageInput } from '@vibely/shared'
 import { CurrentUser } from '../auth/decorators.js'
+import { PageDto } from '../common/dto/page.dto.js'
 import type { User } from '../database/entities/index.js'
+import {
+  ConversationResponseDto,
+  MessagePageResponseDto,
+  MessageResponseDto,
+  SendMessageDto,
+} from './dto/message.dto.js'
 import { MessagesService } from './messages.service.js'
 
 @Controller('messages')
@@ -10,7 +16,7 @@ export class MessagesController {
   constructor(private readonly messages: MessagesService) {}
 
   @Get()
-  getConversations(@CurrentUser() user: User) {
+  getConversations(@CurrentUser() user: User): Promise<ConversationResponseDto[]> {
     return this.messages.getConversations(user.id)
   }
 
@@ -18,8 +24,8 @@ export class MessagesController {
   getConversation(
     @CurrentUser() user: User,
     @Param('username') username: string,
-    @Query({ schema: pageSchema }) page: PageInput
-  ) {
+    @Query({ schema: pageSchema }) page: PageDto
+  ): Promise<MessagePageResponseDto> {
     return this.messages.getConversation(user.id, username, page)
   }
 
@@ -27,9 +33,9 @@ export class MessagesController {
   send(
     @CurrentUser() user: User,
     @Param('username') username: string,
-    @Body({ schema: sendMessageSchema }) input: SendMessageInput
-  ) {
-    return this.messages.send(user, username, input)
+    @Body({ schema: sendMessageSchema }) dto: SendMessageDto
+  ): Promise<MessageResponseDto> {
+    return this.messages.send(user, username, dto)
   }
 
   @Post(':username/read')

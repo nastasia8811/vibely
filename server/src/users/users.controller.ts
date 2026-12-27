@@ -12,10 +12,15 @@ import {
   UseInterceptors,
 } from '@nestjs/common'
 import { searchSchema, updateProfileSchema } from '@vibely/shared'
-import type { SearchInput, UpdateProfileInput } from '@vibely/shared'
 import { CurrentUser } from '../auth/decorators.js'
 import type { User } from '../database/entities/index.js'
 import { imageInterceptor, requiredImage } from '../storage/image-upload.js'
+import {
+  ProfileResponseDto,
+  SearchUsersDto,
+  UpdateProfileDto,
+  UserResponseDto,
+} from './dto/user.dto.js'
 import { FollowsService } from './follows.service.js'
 import { UsersService } from './users.service.js'
 
@@ -27,22 +32,19 @@ export class UsersController {
   ) {}
 
   @Get()
-  search(@Query({ schema: searchSchema }) { search }: SearchInput) {
+  search(@Query({ schema: searchSchema }) { search }: SearchUsersDto): Promise<UserResponseDto[]> {
     return this.users.search(search)
   }
 
   @Get('me/following')
-  getFollowing(@CurrentUser() user: User) {
+  getFollowing(@CurrentUser() user: User): Promise<UserResponseDto[]> {
     return this.follows.getFollowing(user.id)
   }
 
   @Patch('me')
   @HttpCode(204)
-  update(
-    @CurrentUser() user: User,
-    @Body({ schema: updateProfileSchema }) input: UpdateProfileInput
-  ) {
-    return this.users.update(user.id, input)
+  update(@CurrentUser() user: User, @Body({ schema: updateProfileSchema }) dto: UpdateProfileDto) {
+    return this.users.update(user.id, dto)
   }
 
   @Put('me/avatar')
@@ -60,7 +62,10 @@ export class UsersController {
   }
 
   @Get(':username')
-  getProfile(@CurrentUser() user: User, @Param('username') username: string) {
+  getProfile(
+    @CurrentUser() user: User,
+    @Param('username') username: string
+  ): Promise<ProfileResponseDto> {
     return this.users.getProfile(user.id, username)
   }
 

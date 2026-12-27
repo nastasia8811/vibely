@@ -1,16 +1,22 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import type { CreatePostInput, Page, PageInput, PostSearchInput, PostView } from '@vibely/shared'
 import { Repository } from 'typeorm'
 import type { SelectQueryBuilder } from 'typeorm'
 import { AppError } from '../common/app-error.js'
+import type { PageDto } from '../common/dto/page.dto.js'
 import { Follow, Post, PostLike } from '../database/entities/index.js'
 import type { User } from '../database/entities/index.js'
 import { toLikePattern } from '../database/to-like-pattern.js'
 import { toPage } from '../database/to-page.js'
 import { RealtimeGateway } from '../realtime/realtime.gateway.js'
 import { StorageService } from '../storage/storage.service.js'
-import { toUserPreview } from '../users/to-user-preview.js'
+import { toUserDto } from '../users/to-user-dto.js'
+import type {
+  CreatePostDto,
+  PostPageResponseDto,
+  PostResponseDto,
+  SearchPostsDto,
+} from './dto/post.dto.js'
 import { LikesService } from './likes.service.js'
 import type { LikeInfo } from './likes.service.js'
 
@@ -27,9 +33,9 @@ export class PostsService {
     private readonly realtime: RealtimeGateway
   ) {}
 
-  async create(author: User, { text }: CreatePostInput, image?: Express.Multer.File) {
+  async create(author: User, { text }: CreatePostDto, image?: Express.Multer.File) {
     const imageUrl = image ? await this.storage.upload('posts', image) : null
-    const post = this.toView(await this.posts.save({ author, text, imageUrl }))
+    const post = this.toDto(await this.posts.save({ author, text, imageUrl }))
 
     const followers = await this.follows.findBy({ followingId: author.id })
     const readerIds = [author.id, ...followers.map(follow => follow.followerId)]
@@ -46,7 +52,7 @@ export class PostsService {
     if (post.imageUrl) await this.storage.remove(post.imageUrl)
   }
 
-  getFeed(userId: string, { cursor }: PageInput) {
+  getFeed(userId: string, { cursor }: PageDto) {
     const query = this.createQuery()
       .leftJoin(
         Follow,
@@ -58,7 +64,7 @@ export class PostsService {
     return this.getPage(query, userId, cursor)
   }
 
-  getFavorites(userId: string, { cursor }: PageInput) {
+  getFavorites(userId: string, { cursor }: PageDto) {
     const query = this.createQuery().innerJoin(
       PostLike,
       'favorite',
@@ -69,7 +75,7 @@ export class PostsService {
     return this.getPage(query, userId, cursor)
   }
 
-  getByAuthor(userId: string, username: string, { cursor }: PageInput) {
+  getByAuthor(userId: string, username: string, { cursor }: PageDto) {
     const query = this.createQuery().where('author.username = :username', {
       username: username.toLowerCase(),
     })
@@ -77,7 +83,7 @@ export class PostsService {
     return this.getPage(query, userId, cursor)
   }
 
-  search(userId: string, { search, cursor }: PostSearchInput) {
+  search(userId: string, { search, cursor }: SearchPostsDto) {
     const query = this.createQuery().where(
       '(post.text ILIKE :pattern OR author.username ILIKE :pattern OR author.displayName ILIKE :pattern)',
       { pattern: toLikePattern(search) }
@@ -98,8 +104,8 @@ export class PostsService {
   private async getPage(
     query: SelectQueryBuilder<Post>,
     userId: string,
-    cursor: PageInput['cursor']
-  ): Promise<Page<PostView>> {
+    cursor: PageDto['cursor']
+  ): Promise<PostPageResponseDto> {
     if (cursor) query.andWhere('(post.createdAt, post.id) < (:createdAt, :id)', cursor)
 
     const posts = await query.getMany()
@@ -107,19 +113,19 @@ export class PostsService {
     const likes = await this.likes.getInfo(userId, postIds)
 
     return toPage(
-      posts.map(post => this.toView(post, likes.get(post.id))),
+      posts.map(post => this.toDto(post, likes.get(post.id))),
       PAGE_SIZE
     )
   }
 
-  private toView(post: Post, { likesCount, isLiked } = NO_LIKES): PostView {
+  private toDto(post: Post, { likesCount, isLiked } = NO_LIKES): PostResponseDto {
     const { id, text, imageUrl, createdAt, author } = post
     return {
       id,
       text,
       imageUrl,
       createdAt: createdAt.toISOString(),
-      author: toUserPreview(author),
+      author: toUserDto(author),
       likesCount,
       isLiked,
     }

@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import type {
-  ConversationView,
-  MessageView,
-  Page,
-  PageInput,
-  SendMessageInput,
-} from '@vibely/shared'
 import { IsNull, Repository } from 'typeorm'
 import { AppError } from '../common/app-error.js'
+import type { PageDto } from '../common/dto/page.dto.js'
 import { Message } from '../database/entities/index.js'
 import type { User } from '../database/entities/index.js'
 import { toPage } from '../database/to-page.js'
 import { RealtimeGateway } from '../realtime/realtime.gateway.js'
-import { toUserPreview } from '../users/to-user-preview.js'
+import { toUserDto } from '../users/to-user-dto.js'
 import { UsersService } from '../users/users.service.js'
+import type {
+  ConversationResponseDto,
+  MessagePageResponseDto,
+  MessageResponseDto,
+  SendMessageDto,
+} from './dto/message.dto.js'
 
 const PAGE_SIZE = 30
 
@@ -26,18 +26,18 @@ export class MessagesService {
     private readonly realtime: RealtimeGateway
   ) {}
 
-  async send(sender: User, username: string, { text }: SendMessageInput) {
+  async send(sender: User, username: string, { text }: SendMessageDto) {
     const recipient = await this.users.getByUsername(username)
     if (sender.id === recipient.id) {
       throw new AppError('BAD_REQUEST', "You can't message yourself")
     }
 
-    const message = this.toView(await this.messages.save({ sender, recipient, text }))
+    const message = this.toDto(await this.messages.save({ sender, recipient, text }))
     this.realtime.send([sender.id, recipient.id], 'message:new', message)
     return message
   }
 
-  async getConversations(userId: string): Promise<ConversationView[]> {
+  async getConversations(userId: string): Promise<ConversationResponseDto[]> {
     const [lastMessages, unreadCounts] = await Promise.all([
       this.findLastMessages(userId),
       this.countUnread(userId),
@@ -48,8 +48,8 @@ export class MessagesService {
       .map(message => {
         const user = message.senderId === userId ? message.recipient : message.sender
         return {
-          user: toUserPreview(user),
-          lastMessage: this.toView(message),
+          user: toUserDto(user),
+          lastMessage: this.toDto(message),
           unreadCount: unreadCounts.get(user.id) ?? 0,
         }
       })
@@ -58,8 +58,8 @@ export class MessagesService {
   async getConversation(
     userId: string,
     username: string,
-    { cursor }: PageInput
-  ): Promise<Page<MessageView>> {
+    { cursor }: PageDto
+  ): Promise<MessagePageResponseDto> {
     const { id: partnerId } = await this.users.getByUsername(username)
     const query = this.createQuery()
       .where(
@@ -75,7 +75,7 @@ export class MessagesService {
 
     const messages = await query.getMany()
     return toPage(
-      messages.map(message => this.toView(message)),
+      messages.map(message => this.toDto(message)),
       PAGE_SIZE
     )
   }
@@ -122,13 +122,13 @@ export class MessagesService {
     return new Map(rows.map(({ senderId, count }) => [senderId, count]))
   }
 
-  private toView({ id, text, createdAt, sender, recipient }: Message): MessageView {
+  private toDto({ id, text, createdAt, sender, recipient }: Message): MessageResponseDto {
     return {
       id,
       text,
       createdAt: createdAt.toISOString(),
-      sender: toUserPreview(sender),
-      recipient: toUserPreview(recipient),
+      sender: toUserDto(sender),
+      recipient: toUserDto(recipient),
     }
   }
 }
