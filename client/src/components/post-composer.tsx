@@ -11,7 +11,7 @@ import { ImagePicker } from './image-picker'
 
 const MAX_LENGTH = 280
 
-export function PostComposer() {
+export function PostComposer({ onPosted }: { onPosted?: () => void }) {
   const [text, setText] = useState('')
   const [image, setImage] = useState<{ file: File; preview: string } | null>(null)
   const createPost = useCreatePost()
@@ -36,6 +36,7 @@ export function PostComposer() {
       onSuccess: () => {
         setText('')
         changeImage()
+        onPosted?.()
       },
     })
   }
